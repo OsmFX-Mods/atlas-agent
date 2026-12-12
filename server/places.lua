@@ -41,7 +41,7 @@ end
 
 -- Debounce: source resources usually start together, so one import covers them.
 local pending = false
-local function scheduleImport()
+function Atlas.schedulePlacesImport()
     if pending then return end
     pending = true
     CreateThread(function()
@@ -52,7 +52,7 @@ local function scheduleImport()
 end
 
 AddEventHandler('onResourceStart', function(res)
-    if Atlas.sourceResources('places')[res] then scheduleImport() end
+    if Atlas.sourceResources('places')[res] then Atlas.schedulePlacesImport() end
 end)
 
-scheduleImport()
+Atlas.schedulePlacesImport()

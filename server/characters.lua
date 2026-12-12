@@ -106,7 +106,7 @@ end
 --- Down: the character went down, as 'dead' or 'laststand'; emits one combat.death per down.
 --- Cause: a lethal hit by another player in the last 10 s names the killer.
 --- Quiet: the character was already down when it was restored, so nothing is emitted.
-function C.markDown(src, kind, quiet)
+function C.markDown(src, kind, quiet, killer)
     local p = loaded(src)
     if not p or p.down then return end
     p.down = true
@@ -118,6 +118,10 @@ function C.markDown(src, kind, quiet)
         data.killer_char = l.char
         data.killer_src = l.src
         data.weapon = l.weapon
+    elseif killer and killer ~= src then
+        data.cause = 'player'
+        data.killer_char = Atlas.charOf(killer)
+        data.killer_src = killer
     end
     Atlas.lastLethal[src] = nil
     p.respawned = false
@@ -139,7 +143,7 @@ end
 
 --- State: a medical or restraint flag changed (isdead, inlaststand, ishandcuffed, injail); emits player.state,
 --- and for the two life flags combat.death or medical.revive. Jail is a number of months, the others are true or false.
-function C.setState(src, key, value)
+function C.setState(src, key, value, killer)
     local p = loaded(src)
     if not p then return end
     p.state = p.state or {}
@@ -156,7 +160,7 @@ function C.setState(src, key, value)
 
     local life = key == 'isdead' or key == 'inlaststand'
     if life and value == true then
-        C.markDown(p.src, key == 'isdead' and 'dead' or 'laststand')
+        C.markDown(p.src, key == 'isdead' and 'dead' or 'laststand', nil, killer)
     elseif not p.dead then
         -- Revive: medical scripts often only tell the client, so this state change is all the server sees
         if life then C.markUp(p.src) else p.down = false end

@@ -62,6 +62,17 @@ local function attach(def)
     end)
 end
 
+--- Retry a framework whose readiness event can arrive after the startup polling window.
+function Atlas.retryAdapter(name)
+    if active[name] then return end
+    for _, def in ipairs(defs) do
+        if def.name == name and allStarted(def) and enabled(def) then
+            if not def.group or not owner[def.group] then attach(def) end
+            return
+        end
+    end
+end
+
 local function detach(def)
     if not active[def.name] then return end
     active[def.name] = nil
