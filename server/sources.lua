@@ -24,7 +24,7 @@ end
 function Atlas.sources(kind)
     local out = {}
     for _, def in ipairs(defs[kind] or {}) do
-        if allStarted(def) then out[#out + 1] = def end
+        if allStarted(def) and (not def.enabled or def.enabled()) then out[#out + 1] = def end
     end
     return out
 end

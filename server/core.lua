@@ -219,6 +219,7 @@ local function build(etype, data, src, opts, s)
         end
     end
     if opts then
+        if opts.char and not ev.actor then ev.actor = { char = opts.char } end
         if opts.pos then ev.pos = opts.pos end
         if opts.res then ev.res = opts.res end
     end
@@ -402,6 +403,7 @@ CreateThread(function()
             local st = Atlas.stats
             local emits, ns = st.emits - seenEmits, st.emitNs - seenNs
             seenEmits, seenNs = st.emits, st.emitNs
+            local inventory = (Atlas.framework and Atlas.framework.inventory) or Atlas.inventory
             Atlas.emit('agent.heartbeat', {
                 version = Atlas.version,
                 adapters = adapters,
@@ -414,10 +416,10 @@ CreateThread(function()
                 -- Coverage: what this server can report, so Atlas can say what its numbers are based on
                 framework = Atlas.framework and Atlas.framework.name or nil,
                 framework_version = Atlas.framework and Atlas.framework.resources and GetResourceMetadata(Atlas.framework.resources[1], 'version', 0) or nil,
-                inventory = Atlas.inventory,
-                inventory_version = Atlas.inventory and GetResourceMetadata(Atlas.inventory, 'version', 0) or nil,
+                inventory = inventory,
+                inventory_version = inventory and GetResourceMetadata(inventory, 'version', 0) or nil,
                 attribution = cfg.attribute,
-                item_ledger = cfg.itemLedgerSec > 0,
+                item_ledger = cfg.itemLedgerSec > 0 and not (Atlas.framework and Atlas.framework.inventory),
                 ox_logger = GetConvar('ox:logger', '') ~= '' and GetConvar('ox:logger', '') or nil,
             })
         end

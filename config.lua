@@ -4,7 +4,7 @@
 AtlasConfig = {
     endpoint = GetConvar('atlas:endpoint', 'http://127.0.0.1:7271'),
 
-    -- Framework: 'auto' uses the one that is installed; name one (qbox, qbcore, esx) to force it; 'none' sends the account id as the character id
+    -- Framework: 'auto' uses the one that is installed; name one (qbox, qbcore, esx, whipfx) to force it; 'none' sends the account id as the character id
     framework = GetConvar('atlas:framework', 'auto'):lower(),
 
     -- Positions: ms between samples per player (500 or more)

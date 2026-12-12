@@ -42,6 +42,7 @@ end
 local function moneySnapshot(mode)
     local reader = Atlas.reader('money')
     if not reader then return end
+    if reader.fullOnly then mode = 'full' end
     if reader.init then reader.init() end
     local dbNow, err = db.now()
     if not dbNow then return Atlas.warn('money snapshot skipped: %s', tostring(err)) end
@@ -56,7 +57,8 @@ local function moneySnapshot(mode)
     -- going out was inside the interval but not in its balance, and Atlas saw money vanish and come back (audit 2026-11-22).
     local readAt = Atlas.now()
     local online, onlineN = {}, 0
-    for char, m in pairs(Atlas.onlineBalances and Atlas.onlineBalances() or {}) do
+    local balances = not reader.fullOnly and Atlas.onlineBalances and Atlas.onlineBalances() or {}
+    for char, m in pairs(balances) do
         online[char] = { m.cash or 0, m.bank or 0, m.crypto or 0 }
         onlineN = onlineN + 1
     end
@@ -72,6 +74,7 @@ local function moneySnapshot(mode)
             rows, nextCursor, got = reader.page(since, cursor, per)
             if not rows then return Atlas.warn('money snapshot page failed') end -- watermark stays, so the next run is full
         end
+        local pageAt = reader.fullOnly and Atlas.now() or readAt
         local out = {}
         for i = 1, #rows do
             local r = rows[i]
@@ -96,7 +99,7 @@ local function moneySnapshot(mode)
         Atlas.emit('money.snapshot', {
             snapshot_id = id, mode = mode, since_ts = toMs(since),
             rows = out, page = page, pages = pages, final = done or nil,
-        }, nil, { at = readAt })
+        }, nil, { at = pageAt })
         if done then break end
         Wait(100)
     end
@@ -296,7 +299,7 @@ CreateThread(function()
                 -- Full: readers that cannot find changed rows run full on a short cycle, the others once a week
                 local lastFull = kvpNum('atlas:money_full_at') or 0
                 local fullAfter = money.delta and cfg.moneyFullEveryDays * 86400 or cfg.moneyFullEveryMin * 60
-                local mode = (os.time() - lastFull > fullAfter) and 'full' or 'delta'
+                local mode = (money.fullOnly or os.time() - lastFull > fullAfter) and 'full' or 'delta'
                 if run('money.snapshot', moneySnapshot, mode) then lastMoneyAt = now end
             end
             if now - lastAccountsAt >= cfg.accountsEveryMin * 60000 then

@@ -49,6 +49,8 @@ server_scripts {
     'server/adapters/qb_adminmenu.lua',
     'server/adapters/esx_data.lua',
     'server/adapters/esx.lua',
+    'server/adapters/whipfx_data.lua',
+    'server/adapters/whipfx.lua',
     'server/adapters/esx_death.lua',
     'server/adapters/esx_ambulance.lua',
     'server/adapters/ox_inventory_data.lua',

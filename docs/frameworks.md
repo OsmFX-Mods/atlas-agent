@@ -9,6 +9,7 @@ The agent reads a server through one **framework adapter**. The adapter turns th
 | Qbox | `qbx_core` | 1.23.0 |
 | QBCore | `qb-core` | 1.3.0, also checked against the 2022 to 2025 releases |
 | ESX Legacy | `es_extended` | 1.16.0, also checked against 1.13 to 1.15 (the events used are the same back to 1.9.4) |
+| WhipFX (preview) | `whip_core` | Beta [1.6.3](https://github.com/WHIPFX/whip_core/tree/v1.6.3) |
 
 `ox_inventory` works with Qbox and ESX; QBCore uses `qb-inventory`. Other framework resources start in any order; the agent attaches to each one as it starts.
 
@@ -17,7 +18,7 @@ The agent reads a server through one **framework adapter**. The adapter turns th
 By default the agent uses the framework that is installed. Only one is used at a time: if two are installed, the first to start is used. Qbox also answers to the `qb-core` name, so on a Qbox server the QBCore adapter always stays off. `atlas_selftest` says which one, and you can pick the other with the setting below.
 
 ```cfg
-set atlas:framework "auto"   # auto (default), qbox, qbcore, esx or none
+set atlas:framework "auto"   # auto (default), qbox, qbcore, esx, whipfx or none
 ```
 
 With `none`, or when no supported framework is installed, the agent sends the account id as the character id. Maps, rewind, playtime and trips keep working. Money, item and vehicle snapshots are skipped, because there is no framework to read them from.
@@ -89,6 +90,22 @@ The **item ledger** (`server/item_ledger.lua`) reads each online player's items 
 - **Deletion.** When `esx_multicharacter` is asked to delete a character, the agent checks a few seconds later that the slot is empty (or holds a different character) and sends `character.delete`.
 - **Not covered.** ESX sends no server event when a vehicle is bought, so it shows up in the next snapshot instead.
 - **Table names.** Renamed tables can be set in `config.lua` (`esx.tables`, `qbox.tables`).
+
+### WhipFX preview
+
+Install the agent after WHIP's oxmysql fork and `whip_core`. Automatic detection works on a WHIP server. On a mixed installation set `atlas:framework` to `whipfx`. Use a WHIP-only test server first.
+
+| Area | Coverage |
+| --- | --- |
+| Characters and jobs | Character start, switch, logout, reconnect, creation and verified deletion. Character keys use `whipfx:<charId>` consistently across events and saved rows. WHIP's most recently clocked-on job is the primary job. Off duty the adapter uses the membership with the lowest job ID. Atlas exposes one job at a time. WHIP has no native gang model. |
+| Wallets and banking | Pocket cash is counted from the `cash` item. A character's bank balance is the sum of owned personal and savings accounts. Shared and business accounts feed the separate account totals. Access to someone else's account does not add to the actor's wealth. Bank events track both legs of transfers and can identify an offline owner. Money sweeps read committed data every normal money-snapshot interval, using full pages because WHIP has no single reliable modification cursor for these balances. |
+| Inventory | Purchases, uses, direct gives, and grants or removals made by another resource. A use counts as spent when WHIP takes the item in the same tick as its use event; otherwise the item is kept. The census covers saved player pockets, stashes, trunks and gloveboxes. Anonymous pocket changes do not become item creations or removals. |
+| Vehicles, places and prices | Owned-vehicle snapshot and census, acquisitions, owner changes and hashed plates. Shops, public garages, and shop and stash visits. Cash shop prices include items marked for sale in stocked shops. Token prices are excluded from dollar anchors. |
+| Staff and medical | `whip.devtools` ACE marks staff eligibility at join and character load. `whip_giveitem`, `whip_removeitem` and Item Browser grants count as staff. Admin revives show as staff actions, without the admin's name. Deaths, killers, revives and hospital respawns. The native combat, movement, server health, console and txAdmin sources run as they do on other frameworks. |
+
+The preview has gaps in the public WHIP event contract. Stash, trunk and ground moves have no server event. Items given or taken by WHIP's own Systems and Director cards share one reason with everything else in the same pocket update, so they are not recorded as created or removed. Cash and items inside wallets and bags live in the holder's metadata and are not counted. Admin teleports and most admin-panel actions have no event, and temporary dev tools given mid-session are not seen until the next character load. Bank withdrawal events lack owner and account type. The agent looks them up and drops a debit when it sees an intervening owner/type change or the lookup fails. Account ownership and type edits can shift snapshot balances without a money transaction. Physical cash left outside pockets is outside the tracked player-money supply. Third-party bank attribution is best effort across WHIP's asynchronous writes.
+
+Validate actual gameplay and tick cost before enabling this on a production server. See [Atlas Core's integration notes](https://github.com/OsmFX-Mods/atlas-core/blob/main/docs/20-framework-integration.md#8-whipfx-preview) for the source audit and shared validation checklist.
 
 ## Servers with their own framework
 
