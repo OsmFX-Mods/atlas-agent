@@ -31,7 +31,8 @@ end
 
 --- Emit: sends money.change for a player, stamped with `at` when the change happened earlier.
 --- @param who table? from M.who(), read while the framework's event was being handled
-function M.emit(src, p, mtype, action, amount, delta, balance, reason, at, who)
+--- @param char string? authoritative character for an offline transaction
+function M.emit(src, p, mtype, action, amount, delta, balance, reason, at, who, char)
     if reason == 'atlas_selftest' then
         Atlas.selftestMoneySeen = true
         Atlas.selftestWho = who
@@ -46,7 +47,7 @@ function M.emit(src, p, mtype, action, amount, delta, balance, reason, at, who)
         job_payment = p and p.jobPayment or nil,
         origin = who and who.origin or nil,
         caller = who and who.kind or nil,
-    }, src, { fresh = true, at = at, res = who and who.res or nil })
+    }, src, { fresh = true, at = at, res = who and who.res or nil, char = char })
 end
 
 --- Change: records a balance change of an online player and emits it.
