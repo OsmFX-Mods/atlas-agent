@@ -110,6 +110,28 @@ describe('ox_inventory hooks', function()
         fx.teardown()
     end)
 
+    it('does not make an item up when a weapon or a tool is used and stays', function()
+        boot()
+        online(1, 'CHAR0001')
+        held[1] = { { name = 'WEAPON_MUSKET', count = 1 }, { name = 'water', count = 3 } }
+        Atlas.itemLedger.check(1) -- starting point
+        -- A weapon has no consume value: ox_inventory takes nothing from the stack
+        hooks.usingItem.fn({ source = 1, item = { name = 'WEAPON_MUSKET' } })
+        TriggerEvent('ox_inventory:usedItem', 1, 'WEAPON_MUSKET', 2)
+        -- Water is drunk: one leaves the stack
+        hooks.usingItem.fn({ source = 1, item = { name = 'water' }, consume = 1 })
+        TriggerEvent('ox_inventory:usedItem', 1, 'water', 3)
+        held[1] = { { name = 'WEAPON_MUSKET', count = 1 }, { name = 'water', count = 2 } }
+        Atlas.itemLedger.check(1)
+        expect(#events('item.create')).toBe(0)
+        expect(#events('item.remove')).toBe(0)
+        local use = events('item.use')
+        expect(#use).toBe(2)
+        expect(use[1].data).toEqual({ item = 'WEAPON_MUSKET', count = 1 })
+        expect(use[2].data).toEqual({ item = 'water', count = 1 })
+        fx.teardown()
+    end)
+
     it('does not count a use the player cancelled', function()
         boot()
         online(1)
