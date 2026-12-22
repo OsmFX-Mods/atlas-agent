@@ -83,7 +83,8 @@ local onUse = hook(function(p)
     local item = type(p.item) == 'table' and p.item.name
     local src = srcOf(p.source)
     if type(item) ~= 'string' or not src then return end
-    using[src] = { item = item, consume = tonumber(p.consume) or 1 }
+    -- Consume: nil for a weapon or a tool, which ox_inventory takes nothing from
+    using[src] = { item = item, consume = tonumber(p.consume) }
 end)
 
 -- Used: the use finished. Consume: item count consumed, or a fraction for durability items.
@@ -93,9 +94,11 @@ AddEventHandler('ox_inventory:usedItem', function(playerId, name)
     local u = src and using[src]
     if src then using[src] = nil end
     if not src or type(name) ~= 'string' then return end
-    local consume = u and u.item == name and u.consume or 1
-    if consume >= 1 then ledger.note(src, name, -consume) end
-    Atlas.emit('item.use', { item = name, count = consume }, src)
+    local consume = u and u.item == name and u.consume or nil
+    -- Ledger: only a whole unit leaves the stack. A weapon or a tool is used and stays, so telling the ledger it
+    -- lost one made the next read show a created item for every use (CSP Reborn: 233 WEAPON_MUSKET "created" by one player in a day)
+    if consume and consume >= 1 then ledger.note(src, name, -consume) end
+    Atlas.emit('item.use', { item = name, count = consume or 1 }, src)
 end)
 
 Atlas.onDrop(function(p) if p.src then using[p.src] = nil end end)
