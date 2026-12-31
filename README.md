@@ -16,7 +16,7 @@
 
 This repository is the **Atlas agent**, the small resource you install on your game server. It watches what happens in your city and sends it to your Atlas dashboard. The heavy lifting runs on the Atlas side, so the agent stays light.
 
-> **Early access.** Atlas is free and open by invitation, for Qbox, QBCore and ESX servers, from a handful of players to more than 225 online at once. The agent needs a token from an Atlas dashboard to do anything, so [request access on the Atlas page](https://osmfxmods.com/atlas) first.
+> **Open to everyone.** Atlas is free for servers up to 50 players at peak, on Qbox, QBCore and ESX. The agent needs a token from an Atlas dashboard to do anything, so [create your account](https://atlas.osmfxmods.com/?signup) first.
 
 ---
 
@@ -90,7 +90,7 @@ The agent only reads facts that already exist on your server.
 ### Requirements
 
 - A FiveM server with **OneSync** enabled
-- An Atlas dashboard, and a server token from it ([request access](https://osmfxmods.com/atlas))
+- An Atlas dashboard, and a server token from it ([create an account](https://atlas.osmfxmods.com/?signup))
 - A framework: [Qbox](https://github.com/Qbox-project) (`qbx_core`), [QBCore](https://github.com/qbcore-framework) (`qb-core`) or [ESX Legacy](https://github.com/esx-framework/esx_core) (`es_extended`). Optionally [`ox_inventory`](https://github.com/overextended/ox_inventory) for items on Qbox and ESX; QBCore uses `qb-inventory`, and ESX also works with its built-in inventory. Without a framework the agent still sends sessions, positions and combat, and uses the player account as the character.
 - [`oxmysql`](https://github.com/overextended/oxmysql) for the money, item and vehicle snapshots. Optional.
 - [`qbx_vehicles`](https://github.com/Qbox-project/qbx_vehicles), [`qbx_medical`](https://github.com/Qbox-project/qbx_medical), `qb-ambulancejob`, `qb-banking` and [`Renewed-Banking`](https://github.com/Renewed-Scripts/Renewed-Banking) add vehicles, medical and bank accounts when present.
